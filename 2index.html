@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudySync AI — Student Peer Study, Notes & Doubt Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter & JetBrains Mono Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617;
+            color: #f8fafc;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ========================================== -->
+    <!-- 1. STUDENT AUTHENTICATION VIEW (LOGIN/SIGNUP) -->
+    <!-- ========================================== -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/60 via-slate-950 to-slate-950">
+        <div class="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-2 glass-panel border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
+            
+            <!-- Left Branding Panel -->
+            <div class="p-8 sm:p-10 bg-gradient-to-br from-indigo-900/40 via-slate-900 to-cyan-950/40 border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col justify-between">
+                <div class="space-y-4">
+                    <div class="inline-flex items-center gap-2.5 bg-indigo-500/15 border border-indigo-500/30 px-3.5 py-1.5 rounded-full">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                        <span class="text-xs font-bold tracking-wide text-cyan-300 uppercase">GenXCode Hackathon Edition</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+                        StudySync <span class="bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">AI</span>
+                    </h1>
+                    <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                        Your personal student study hub for instant AI doubt solving, shared college subject notes, assignment walkthroughs, and live peer study partners.
+                    </p>
+                </div>
+
+                <div class="mt-8 space-y-3">
+                    <div class="flex items-center gap-3 text-xs sm:text-sm text-slate-300 bg-slate-950/50 border border-slate-800/80 p-3 rounded-xl">
+                        <span class="text-lg">📚</span>
+                        <span><strong>College Subject Notes:</strong> OS, DBMS, DSA, Networks & Maths</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs sm:text-sm text-slate-300 bg-slate-950/50 border border-slate-800/80 p-3 rounded-xl">
+                        <span class="text-lg">⚡</span>
+                        <span><strong>Instant AI Study Guide:</strong> Explanations + 1-click practice quizzes</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs sm:text-sm text-slate-300 bg-slate-950/50 border border-slate-800/80 p-3 rounded-xl">
+                        <span class="text-lg">🏆</span>
+                        <span><strong>Karma Leaderboard:</strong> Earn points helping fellow students</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Student Auth Form Panel -->
+            <div class="p-8 sm:p-10 flex flex-col justify-center">
+                <!-- Toggle Tabs -->
+                <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-xl border border-slate-800 mb-6">
+                    <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition">
+                        Student Login
+                    </button>
+                    <button type="button" id="tab-signup" onclick="switchAuthTab('signup')" class="py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition">
+                        Student Sign Up
+                    </button>
+                </div>
+
+                <!-- Student Login Form -->
+                <form id="login-form" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Student Email or Username</label>
+                        <input type="text" id="login-email" required placeholder="e.g., alex.student@gmail.com or alex_dev"
+                            class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Password</label>
+                        <input type="password" id="login-password" required placeholder="Enter your password"
+                            class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-bold py-3 rounded-xl shadow-lg shadow-indigo-600/25 transition text-sm">
+                        Sign In as Student →
+                    </button>
+                </form>
+
+                <!-- Student Sign Up Form -->
+                <form id="signup-form" class="space-y-3.5 hidden">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Student Full Name</label>
+                        <input type="text" id="signup-name" required placeholder="e.g., Priya Sharma"
+                            class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-4 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Year / Subject Focus</label>
+                        <input type="text" id="signup-branch" required placeholder="e.g., SY Computer Science / Python"
+                            class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-4 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Personal Email or Username</label>
+                        <input type="text" id="signup-email" required placeholder="e.g., priya.codes@gmail.com"
+                            class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-4 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Create Password</label>
+                        <input type="password" id="signup-password" required minlength="4" placeholder="At least 4 characters"
+                            class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-4 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-bold py-2.5 rounded-xl shadow-lg shadow-indigo-600/25 transition text-sm">
+                        Create Student Account →
+                    </button>
+                </form>
+
+                <!-- Divider + 1-Click Demo Student Login -->
+                <div class="mt-6 pt-5 border-t border-slate-800/80 text-center space-y-2.5">
+                    <p class="text-[11px] text-slate-400">Testing or presenting to hackathon judges?</p>
+                    <button type="button" onclick="loginAsDemoStudent()"
+                        class="w-full bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 text-cyan-300 font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                        <span>🎓</span>
+                        <span>1-Click Demo Student Login</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. MAIN STUDYSYNC DASHBOARD VIEW           -->
+    <!-- ========================================== -->
+    <div id="app-screen" class="hidden min-h-screen flex flex-col">
+        <!-- Sticky Top Navbar -->
+        <header class="sticky top-0 z-30 glass-panel border-b border-slate-800/90 px-4 sm:px-6 py-3">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+                <!-- Brand -->
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center font-extrabold text-white shadow-lg shadow-indigo-500/20">
+                        S
+                    </div>
+                    <div>
+                        <span class="text-lg font-extrabold tracking-tight text-white">StudySync <span class="text-cyan-400">AI</span></span>
+                        <span class="hidden sm:inline-block ml-2 text-[11px] font-semibold text-slate-400 bg-slate-900 border border-slate-800 px-2 py-0.5 rounded-full">
+                            Notes • Assignments • Peer Study
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="order-3 md:order-2 w-full md:w-80 lg:w-96">
+                    <input type="text" id="search-input" placeholder="Search notes, OS, DBMS, assignments, doubts..."
+                        class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition">
+                </div>
+
+                <!-- Student Profile, Karma & Sign Out -->
+                <div class="order-2 md:order-3 flex items-center gap-2.5">
+                    <div class="flex items-center gap-1.5 bg-amber-500/10 border border-amber-500/30 text-amber-300 px-3 py-1.5 rounded-full text-xs font-bold">
+                        <span>🏆</span>
+                        <span id="karma-display">150</span>
+                        <span class="hidden sm:inline">Karma</span>
+                    </div>
+
+                    <div class="hidden sm:flex items-center gap-2 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-full">
+                        <div id="user-avatar" class="w-5 h-5 rounded-full bg-indigo-600 text-[10px] font-bold flex items-center justify-center text-white">AS</div>
+                        <span id="user-name-display" class="text-xs font-semibold text-slate-200">Alex Student</span>
+                    </div>
+
+                    <button type="button" onclick="logoutStudent()" title="Sign Out"
+                        class="bg-slate-900 hover:bg-red-500/20 border border-slate-800 hover:border-red-500/40 text-slate-300 hover:text-red-300 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
+                        Sign Out
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main 12-Column Grid -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- LEFT SIDEBAR (4 Cols): Post Form + Quick Notes Vault + Leaderboard -->
+                <aside class="lg:col-span-4 space-y-6">
+                    
+                    <!-- Post Doubt / Notes / Assignment Form -->
+                    <div class="glass-panel border border-slate-800 rounded-2xl p-5 shadow-xl">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-base font-bold text-white flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-sm font-bold">+</span>
+                                Post Doubt / Notes / Help
+                            </h2>
+                            <span class="text-[11px] font-semibold text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 px-2.5 py-0.5 rounded-full">
+                                +10 Karma
+                            </span>
+                        </div>
+
+                        <form id="doubt-form" class="space-y-3.5">
+                            <div>
+                                <label for="category-input" class="block text-[11px] font-semibold text-slate-400 mb-1">Request Type</label>
+                                <select id="category-input" class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-cyan-300 font-semibold focus:outline-none focus:border-indigo-500">
+                                    <option value="Coding Doubt">💻 Coding / Concept Doubt</option>
+                                    <option value="College Notes">📚 Share / Request College Notes</option>
+                                    <option value="Assignment Help">📝 Assignment / Lab Help</option>
+                                    <option value="Study Partner">🤝 Need Study Partner</option>
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label for="subject-input" class="block text-[11px] font-semibold text-slate-400 mb-1">College Subject</label>
+                                    <select id="subject-input" class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+                                        <option value="Data Structures">Data Structures</option>
+                                        <option value="Operating Systems">Operating Systems</option>
+                                        <option value="Database / SQL">DBMS / SQL</option>
+                                        <option value="Computer Networks">Computer Networks</option>
+                                        <option value="Engineering Maths">Engineering Maths</option>
+                                        <option value="Python">Python & AI</option>
+                                        <option value="Web Dev">Web Dev</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="location-input" class="block text-[11px] font-semibold text-slate-400 mb-1">Study Meetup Spot</label>
+                                    <select id="location-input" class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+                                        <option value="Study Library 2F">📍 Study Library 2F</option>
+                                        <option value="Computer Lab 3">💻 Computer Lab 3</option>
+                                        <option value="Hackathon Arena">🚀 Hackathon Arena</option>
+                                        <option value="Online Study Room">🌐 Online Study Room</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="title-input" class="block text-[11px] font-semibold text-slate-400 mb-1">Topic / Assignment / Notes Title</label>
+                                <input type="text" id="title-input" required placeholder="e.g., Need Unit 3 OS Deadlock Notes or Lab 4 help..."
+                                    class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition">
+                            </div>
+
+                            <div>
+                                <label for="details-input" class="block text-[11px] font-semibold text-slate-400 mb-1">Notes Summary / Assignment Question / Code</label>
+                                <textarea id="details-input" rows="3" required placeholder="Paste assignment prompt, key lecture notes, or code..."
+                                    class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition"></textarea>
+                            </div>
+
+                            <!-- Optional Screenshot / Handwritten Notes Upload -->
+                            <div>
+                                <label for="image-input" class="flex items-center justify-center gap-2 w-full bg-slate-950/70 hover:bg-slate-800/70 border border-dashed border-slate-700 rounded-xl p-2.5 cursor-pointer transition text-xs text-slate-400 hover:text-cyan-300">
+                                    <span>📷</span>
+                                    <span id="image-label">Attach Notes Photo / Assignment Screenshot</span>
+                                    <input type="file" id="image-input" accept="image/*" class="hidden">
+                                </label>
+                                <div id="image-preview-container" class="hidden mt-2 relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950">
+                                    <img id="image-preview" src="" alt="Preview" class="w-full h-28 object-cover">
+                                    <button type="button" id="remove-image-btn" class="absolute top-1.5 right-1.5 bg-slate-900/90 hover:bg-red-500 text-white rounded-full px-2 py-0.5 text-xs font-bold">✕</button>
+                                </div>
+                            </div>
+
+                            <button type="submit" id="submit-doubt-btn"
+                                class="w-full bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-indigo-600/20 transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-60">
+                                <span>⚡</span>
+                                <span id="submit-btn-text">Post & Get AI Study Guide</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Quick College Subject Notes Vault -->
+                    <div class="glass-panel border border-slate-800 rounded-2xl p-5 shadow-xl">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <span>📚</span> Quick College Notes Vault
+                            </h3>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-300 bg-cyan-500/10 px-2 py-0.5 rounded">1-Click View</span>
+                        </div>
+                        <div class="space-y-2">
+                            <button type="button" onclick="filterByCategory('College Notes')" class="w-full flex items-center justify-between bg-slate-950/70 hover:bg-slate-900 border border-slate-800/80 p-2.5 rounded-xl text-left transition">
+                                <div>
+                                    <div class="text-xs font-bold text-slate-200">Operating Systems — Unit 1–4 Cheat Sheet</div>
+                                    <div class="text-[10px] text-slate-400">Scheduling, Deadlocks, Paging & Virtual Memory</div>
+                                </div>
+                                <span class="text-xs text-cyan-400 font-bold">Open →</span>
+                            </button>
+                            <button type="button" onclick="filterByCategory('Assignment Help')" class="w-full flex items-center justify-between bg-slate-950/70 hover:bg-slate-900 border border-slate-800/80 p-2.5 rounded-xl text-left transition">
+                                <div>
+                                    <div class="text-xs font-bold text-slate-200">DBMS Normalization & SQL Joins Lab</div>
+                                    <div class="text-[10px] text-slate-400">1NF to BCNF + Assignment Solutions</div>
+                                </div>
+                                <span class="text-xs text-amber-400 font-bold">Help →</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Live Student Karma Leaderboard -->
+                    <div class="glass-panel border border-slate-800 rounded-2xl p-5 shadow-xl">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <span>🏅</span> Top Student Helpers
+                            </h3>
+                            <span class="text-[10px] font-semibold text-emerald-400">Live Rankings</span>
+                        </div>
+                        <div id="leaderboard-list" class="space-y-2"></div>
+                    </div>
+                </aside>
+
+                <!-- RIGHT FEED (8 Cols): Stats, Filters & Study Cards -->
+                <section class="lg:col-span-8 space-y-5">
+                    
+                    <!-- Top Metrics Bar -->
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="glass-panel border border-slate-800 rounded-2xl p-3.5 text-center">
+                            <div id="total-count" class="text-xl sm:text-2xl font-extrabold text-white">3</div>
+                            <div class="text-[11px] text-slate-400 font-medium">Active Study Threads</div>
+                        </div>
+                        <div class="glass-panel border border-slate-800 rounded-2xl p-3.5 text-center">
+                            <div id="solved-count" class="text-xl sm:text-2xl font-extrabold text-emerald-400">1</div>
+                            <div class="text-[11px] text-slate-400 font-medium">Solved / Verified Notes</div>
+                        </div>
+                        <div class="glass-panel border border-slate-800 rounded-2xl p-3.5 text-center">
+                            <div class="text-xl sm:text-2xl font-extrabold text-cyan-400">&lt; 3s</div>
+                            <div class="text-[11px] text-slate-400 font-medium">AI Tutor Response</div>
+                        </div>
+                    </div>
+
+                    <!-- Category & Subject Filter Pills -->
+                    <div class="space-y-2">
+                        <div id="category-pills" class="flex items-center gap-2 overflow-x-auto pb-1">
+                            <button data-cat="All" class="cat-btn active px-3.5 py-1.5 rounded-full text-xs font-bold bg-cyan-600 text-white shadow transition whitespace-nowrap">All Posts</button>
+                            <button data-cat="College Notes" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition whitespace-nowrap">📚 College Notes</button>
+                            <button data-cat="Assignment Help" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition whitespace-nowrap">📝 Assignment Help</button>
+                            <button data-cat="Study Partner" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition whitespace-nowrap">🤝 Study Partner</button>
+                            <button data-cat="Coding Doubt" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition whitespace-nowrap">💻 Coding Doubts</button>
+                        </div>
+
+                        <div id="filter-pills" class="flex items-center gap-2 overflow-x-auto pb-1">
+                            <button data-filter="All" class="filter-btn active px-3 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white shadow transition whitespace-nowrap">All Subjects</button>
+                            <button data-filter="Data Structures" class="filter-btn px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition whitespace-nowrap">Data Structures</button>
+                            <button data-filter="Operating Systems" class="filter-btn px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition whitespace-nowrap">Operating Systems</button>
+                            <button data-filter="Database / SQL" class="filter-btn px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition whitespace-nowrap">DBMS / SQL</button>
+                            <button data-filter="Computer Networks" class="filter-btn px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition whitespace-nowrap">Computer Networks</button>
+                            <button data-filter="Engineering Maths" class="filter-btn px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition whitespace-nowrap">Engg. Maths</button>
+                            <button data-filter="Python" class="filter-btn px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition whitespace-nowrap">Python</button>
+                            <button data-filter="Web Dev" class="filter-btn px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition whitespace-nowrap">Web Dev</button>
+                        </div>
+                    </div>
+
+                    <!-- Feed Container -->
+                    <div id="feed-container" class="space-y-5"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. STORAGE KEYS & SEED DATA
+        // ==========================================
+        const STORAGE_USERS = 'studysync_users_v3';
+        const STORAGE_SESSION = 'studysync_session_v3';
+        const STORAGE_POSTS = 'studysync_posts_v3';
+
+        const INITIAL_POSTS = [
+            {
+                id: 101,
+                category: "College Notes",
+                author: "Sneha M. (Top Contributor)",
+                subject: "Operating Systems",
+                title: "Complete Unit 3 Notes: Deadlock Conditions, Banker's Algorithm & Paging",
+                description: "KEY EXAM REVISION NOTES:\n1. 4 Necessary Deadlock Conditions: Mutual Exclusion, Hold & Wait, No Preemption, Circular Wait.\n2. Banker's Algorithm checks Safe Sequence using Need = Max - Allocation.\n3. Page Table maps Logical Address (Page # + Offset) to Physical Frame.",
+                location: "Study Library 2F",
+                image: null,
+                upvotes: 29,
+                upvotedByMe: false,
+                resolved: true,
+                timestamp: "8 mins ago",
+                aiSolution: `**AI Study Summary & Exam Highlights:**\n• **Memory Trick for Deadlock:** *M-H-N-C* (Mutual exclusion, Hold & wait, No preemption, Circular wait) — breaking any **one** prevents deadlock.\n• **Important Numerical:** Practice 1 Banker's Algorithm safety-check table and 1 FIFO vs LRU Page Fault calculation before the exam.`,
+                quiz: [
+                    {
+                        q: "Which of the following is NOT one of the four necessary conditions for a deadlock?",
+                        options: ["Mutual Exclusion", "Circular Wait", "Preemptive Scheduling", "Hold and Wait"],
+                        answer: 2
+                    },
+                    {
+                        q: "In Banker's Algorithm, how is the `Need` matrix calculated?",
+                        options: ["Allocation + Max", "Max - Allocation", "Available - Max", "Allocation - Available"],
+                        answer: 1
+                    }
+                ],
+                peerReplies: [
+                    {
+                        user: "Aarav K.",
+                        location: "Study Library 2F",
+                        text: "Thank you! These concise notes saved me right before our internal viva.",
+                        timestamp: "4 mins ago"
+                    }
+                ]
+            },
+            {
+                id: 102,
+                category: "Assignment Help",
+                author: "Rohan P.",
+                subject: "Database / SQL",
+                title: "Need help with DBMS Assignment 4: Converting schema to 3NF & writing JOIN query",
+                description: "Table: StudentCourse(RollNo, StudentName, CourseID, CourseName, Instructor)\nPrimary Key: (RollNo, CourseID)\nProblem: StudentName depends only on RollNo (Partial Dependency). How do I decompose into 2NF and 3NF?",
+                location: "Computer Lab 3",
+                image: null,
+                upvotes: 16,
+                upvotedByMe: false,
+                resolved: false,
+                timestamp: "19 mins ago",
+                aiSolution: `**Step-by-Step Assignment Solution:**\n• **Step 1 (2NF - Remove Partial Dependencies):**\n  1. \`Student(RollNo, StudentName)\`\n  2. \`Course(CourseID, CourseName, Instructor)\`\n  3. \`Enrollment(RollNo, CourseID)\`\n• **Step 2 (3NF Check):** Ensure no non-key attribute depends on another non-key attribute (e.g., if Instructor determines Dept, split Instructor into its own table).`,
+                quiz: [
+                    {
+                        q: "Second Normal Form (2NF) specifically eliminates which type of dependency?",
+                        options: ["Transitive Dependency", "Partial Functional Dependency", "Multivalued Dependency", "Join Dependency"],
+                        answer: 1
+                    }
+                ],
+                peerReplies: []
+            },
+            {
+                id: 103,
+                category: "Study Partner",
+                author: "Aarav K.",
+                subject: "Data Structures",
+                title: "Looking for a study partner for Graphs & Dynamic Programming exam prep",
+                description: "Practicing Dijkstra, BFS/DFS, and 0/1 Knapsack problems for 2 hours today. Anyone free to solve together and explain approaches?",
+                location: "Online Study Room",
+                image: null,
+                upvotes: 14,
+                upvotedByMe: false,
+                resolved: false,
+                timestamp: "32 mins ago",
+                aiSolution: `**Recommended 2-Hour Study Roadmap:**\n• **First 45 Mins:** Graph traversals (BFS shortest path in unweighted graphs, DFS cycle detection).\n• **Next 45 Mins:** Dijkstra with Min-Heap + 0/1 Knapsack recursion-to-DP table.\n• **Last 30 Mins:** Peer mock quiz & dry-run on paper.`,
+                quiz: [
+                    {
+                        q: "Which traversal algorithm finds the shortest path in an unweighted graph?",
+                        options: ["Depth-First Search (DFS)", "Breadth-First Search (BFS)", "Inorder Traversal", "Prim's Algorithm"],
+                        answer: 1
+                    }
+                ],
+                peerReplies: []
+            }
+        ];
+
+        let currentUser = null;
+        let posts = [];
+        let currentCategory = 'All';
+        let currentFilter = 'All';
+        let searchQuery = '';
+        let selectedImageBase64 = null;
+        let selectedImageMime = null;
+        let activeQuizzes = {};
+
+        // ==========================================
+        // 2. STUDENT AUTHENTICATION LOGIC
+        // ==========================================
+        function getUsers() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_USERS)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+        }
+
+        function switchAuthTab(tab) {
+            const loginTab = document.getElementById('tab-login');
+            const signupTab = document.getElementById('tab-signup');
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+
+            if (tab === 'login') {
+                loginTab.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition';
+                signupTab.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition';
+                loginForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+            } else {
+                signupTab.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition';
+                loginTab.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition';
+                signupForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('signup-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('signup-name').value.trim();
+            const branch = document.getElementById('signup-branch').value.trim();
+            const email = document.getElementById('signup-email').value.trim().toLowerCase();
+            const password = document.getElementById('signup-password').value;
+
+            const users = getUsers();
+            if (users.some(u => u.email === email)) {
+                showToast('An account with this email/username already exists.', 'error');
+                return;
+            }
+
+            const newUser = { name, branch, email, password, karma: 100 };
+            users.push(newUser);
+            saveUsers(users);
+            startSession(newUser);
+            showToast(`Welcome ${name}! Account created (+100 Karma).`);
+        });
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            const users = getUsers();
+            const found = users.find(u => u.email === email && u.password === password);
+            if (!found) {
+                showToast('Invalid email/username or password. Try Sign Up or Demo Login.', 'error');
+                return;
+            }
+            startSession(found);
+            showToast(`Welcome back, ${found.name}!`);
+        });
+
+        function loginAsDemoStudent() {
+            const demoUser = {
+                name: 'Alex Student',
+                branch: 'SY CS',
+                email: 'alex.demo@student.app',
+                karma: 150
+            };
+            startSession(demoUser);
+            showToast('Signed in as Demo Student!');
+        }
+
+        function startSession(user) {
+            currentUser = user;
+            localStorage.setItem(STORAGE_SESSION, JSON.stringify(user));
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+            updateUserHeader();
+            renderLeaderboard();
+            renderFeed();
+        }
+
+        function logoutStudent() {
+            currentUser = null;
+            localStorage.removeItem(STORAGE_SESSION);
+            document.getElementById('app-screen').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            showToast('Signed out successfully.', 'info');
+        }
+
+        function checkSession() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_SESSION));
+                if (saved && saved.name) {
+                    startSession(saved);
+                }
+            } catch {
+                // Stay on login screen
+            }
+        }
+
+        function updateUserHeader() {
+            if (!currentUser) return;
+            document.getElementById('user-name-display').textContent = currentUser.name;
+            document.getElementById('karma-display').textContent = currentUser.karma || 100;
+            const initials = currentUser.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+            document.getElementById('user-avatar').textContent = initials || 'ST';
+        }
+
+        function addKarma(amount, reason) {
+            if (!currentUser) return;
+            currentUser.karma = (currentUser.karma || 100) + amount;
+            localStorage.setItem(STORAGE_SESSION, JSON.stringify(currentUser));
+            const users = getUsers();
+            const idx = users.findIndex(u => u.email === currentUser.email);
+            if (idx !== -1) {
+                users[idx].karma = currentUser.karma;
+                saveUsers(users);
+            }
+            updateUserHeader();
+            renderLeaderboard();
+            showToast(`+${amount} Karma: ${reason}`);
+        }
+
+        // ==========================================
+        // 3. POSTS & MULTIMODAL AI TUTOR
+        // ==========================================
+        function loadPosts() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_POSTS));
+                posts = Array.isArray(saved) && saved.length > 0 ? saved : INITIAL_POSTS;
+            } catch {
+                posts = INITIAL_POSTS;
+            }
+        }
+
+        function savePosts() {
+            localStorage.setItem(STORAGE_POSTS, JSON.stringify(posts));
+        }
+
+        // Image Attachment Handling
+        const imageInput = document.getElementById('image-input');
+        const removeImageBtn = document.getElementById('remove-image-btn');
+
+        imageInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            selectedImageMime = file.type;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const dataUrl = reader.result;
+                selectedImageBase64 = dataUrl.split(',')[1];
+                document.getElementById('image-preview').src = dataUrl;
+                document.getElementById('image-preview-container').classList.remove('hidden');
+                document.getElementById('image-label').textContent = file.name.slice(0, 24);
+            };
+            reader.readAsDataURL(file);
+        });
+
+        removeImageBtn.addEventListener('click', () => {
+            selectedImageBase64 = null;
+            selectedImageMime = null;
+            imageInput.value = '';
+            document.getElementById('image-preview-container').classList.add('hidden');
+            document.getElementById('image-label').textContent = 'Attach Notes Photo / Assignment Screenshot';
+        });
+
+        async function generateAIResponseAndQuiz(category, subject, title, description, imageBase64, imageMime) {
+            const sysPrompt = `You are StudySync AI, an expert college study assistant. The student posted a "${category}" request for "${subject}". Provide a clear, structured, exam-ready explanation, notes summary, or assignment guide in under 160 words using bold headings and bullet points.`;
+            const userPrompt = `Category: ${category}\nSubject: ${subject}\nTitle: ${title}\nDetails/Notes/Code:\n${description}`;
+
+            const aiText = await callGeminiAPI(userPrompt, sysPrompt, imageBase64, imageMime);
+
+            const finalExplanation = aiText || `**1. AI Study Guide (${category} • ${subject}):**\nStructured breakdown for "${title}".\n\n**2. Key Concepts & Action Steps:**\n• Review core definitions, edge cases, and formulas related to ${subject}.\n• Break the assignment/problem into smaller testable sub-steps.\n• Peers online have been notified to share notes or collaborate with you.`;
+
+            const fallbackQuiz = [
+                {
+                    q: `What is the best first step when tackling a ${subject} problem like "${title.slice(0, 42)}..."?`,
+                    options: [
+                        "Identify core constraints, inputs, and key formulas first",
+                        "Skip testing edge cases completely",
+                        "Hardcode sample outputs without logic",
+                        "Ignore time and space complexity"
+                    ],
+                    answer: 0
+                },
+                {
+                    q: `How can you verify your solution or notes in ${subject} are exam-ready?`,
+                    options: [
+                        "Memorize without understanding",
+                        "Dry-run with a small example and check edge cases",
+                        "Only read the title",
+                        "Skip peer review"
+                    ],
+                    answer: 1
+                }
+            ];
+
+            return { explanation: finalExplanation, quiz: fallbackQuiz };
+        }
+
+        // Submit New Doubt / Notes / Assignment Help
+        document.getElementById('doubt-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const category = document.getElementById('category-input').value;
+            const subject = document.getElementById('subject-input').value;
+            const location = document.getElementById('location-input').value;
+            const title = document.getElementById('title-input').value.trim();
+            const description = document.getElementById('details-input').value.trim();
+            if (!title || !description) return;
+
+            const btn = document.getElementById('submit-doubt-btn');
+            const btnText = document.getElementById('submit-btn-text');
+            btn.disabled = true;
+            btnText.textContent = 'AI Generating Study Guide & Quiz...';
+
+            const fullImg = selectedImageBase64 ? `data:${selectedImageMime};base64,${selectedImageBase64}` : null;
+            const { explanation, quiz } = await generateAIResponseAndQuiz(category, subject, title, description, selectedImageBase64, selectedImageMime);
+
+            const newPost = {
+                id: Date.now(),
+                category,
+                author: `${currentUser.name} (${currentUser.branch})`,
+                subject,
+                title,
+                description,
+                location,
+                image: fullImg,
+                upvotes: 1,
+                upvotedByMe: true,
+                resolved: false,
+                timestamp: "Just now",
+                aiSolution: explanation,
+                quiz,
+                peerReplies: []
+            };
+
+            posts.unshift(newPost);
+            savePosts();
+
+            document.getElementById('doubt-form').reset();
+            removeImageBtn.click();
+            btn.disabled = false;
+            btnText.textContent = 'Post & Get AI Study Guide';
+
+            currentCategory = 'All';
+            currentFilter = 'All';
+            updateFilterPillsUI();
+            renderFeed();
+            addKarma(10, `Posted ${category}`);
+        });
+
+        // ==========================================
+        // 4. FEED RENDERING
+        // ==========================================
+        function getSubjectBadge(subject) {
+            const map = {
+                'Python': 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+                'Data Structures': 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+                'Operating Systems': 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+                'Computer Networks': 'bg-teal-500/15 text-teal-300 border-teal-500/30',
+                'Engineering Maths': 'bg-orange-500/15 text-orange-300 border-orange-500/30',
+                'Web Dev': 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+                'Database / SQL': 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+            };
+            return map[subject] || 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30';
+        }
+
+        function getCategoryBadge(cat) {
+            const map = {
+                'College Notes': { icon: '📚', cls: 'bg-cyan-500/20 text-cyan-200 border-cyan-400/40' },
+                'Assignment Help': { icon: '📝', cls: 'bg-amber-500/20 text-amber-200 border-amber-400/40' },
+                'Study Partner': { icon: '🤝', cls: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40' },
+                'Coding Doubt': { icon: '💻', cls: 'bg-indigo-500/20 text-indigo-200 border-indigo-400/40' }
+            };
+            return map[cat] || { icon: '💡', cls: 'bg-indigo-500/20 text-indigo-200 border-indigo-400/40' };
+        }
+
+        function renderFeed() {
+            const container = document.getElementById('feed-container');
+            document.getElementById('total-count').textContent = posts.length;
+            document.getElementById('solved-count').textContent = posts.filter(p => p.resolved).length;
+
+            const filtered = posts.filter(p => {
+                const postCat = p.category || 'Coding Doubt';
+                const matchCat = currentCategory === 'All' || postCat === currentCategory;
+                const matchTag = currentFilter === 'All' || p.subject === currentFilter;
+                const q = searchQuery.toLowerCase();
+                const matchSearch = !q || p.title.toLowerCase().includes(q) || p.description.toLowerCase().includes(q) || p.subject.toLowerCase().includes(q) || postCat.toLowerCase().includes(q);
+                return matchCat && matchTag && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="glass-panel border border-slate-800 rounded-2xl p-10 text-center">
+                        <p class="text-slate-400 text-sm mb-2">No student notes, assignments, or doubts match your filter.</p>
+                        <button onclick="clearFilters()" class="text-xs text-cyan-400 font-bold underline">Show All Posts</button>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(post => {
+                const quizState = activeQuizzes[post.id];
+                const hasQuiz = post.quiz && post.quiz.length > 0;
+                const catInfo = getCategoryBadge(post.category || 'Coding Doubt');
+
+                return `
+                <article class="glass-panel border ${post.resolved ? 'border-emerald-500/30' : 'border-slate-800'} rounded-2xl p-5 shadow-xl space-y-4 transition hover:border-slate-700">
+                    
+                    <!-- Header -->
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div class="space-y-1.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${catInfo.cls}">${catInfo.icon} ${escapeHTML(post.category || 'Coding Doubt')}</span>
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${getSubjectBadge(post.subject)}">${escapeHTML(post.subject)}</span>
+                                <span class="text-xs font-semibold text-slate-300">${escapeHTML(post.author)}</span>
+                                <span class="text-xs text-slate-500">• ${escapeHTML(post.timestamp)}</span>
+                            </div>
+                            <h3 class="text-base sm:text-lg font-extrabold text-white leading-snug">${escapeHTML(post.title)}</h3>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="toggleUpvote(${post.id})" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${post.upvotedByMe ? 'bg-indigo-500/20 border-indigo-500/40 text-indigo-300' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'}">
+                                <span>▲</span>
+                                <span>${post.upvotes}</span>
+                            </button>
+                            <button onclick="toggleSolved(${post.id})" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${post.resolved ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-emerald-300'}">
+                                <span>${post.resolved ? '✓ Helpful / Solved' : 'Mark Resolved'}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Study Meetup Location Badge -->
+                    <div class="inline-flex items-center gap-1.5 text-xs text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 px-3 py-1 rounded-lg">
+                        <span>📍 Study Meetup Spot: <strong>${escapeHTML(post.location)}</strong></span>
+                    </div>
+
+                    <!-- Description & Optional Image -->
+                    <div class="space-y-3">
+                        <p class="text-xs sm:text-sm text-slate-300 whitespace-pre-line leading-relaxed bg-slate-950/60 border border-slate-800/80 rounded-xl p-3.5">${escapeHTML(post.description)}</p>
+                        ${post.image ? `<img src="${post.image}" alt="Attached notes" class="max-h-56 rounded-xl border border-slate-700 object-contain bg-slate-950">` : ''}
+                    </div>
+
+                    <!-- AI First-Responder Box -->
+                    <div class="bg-gradient-to-br from-indigo-950/70 to-slate-900 border border-indigo-500/30 rounded-xl p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-indigo-300 flex items-center gap-1.5">
+                                <span>✨</span> AI STUDY ASSISTANT & SUMMARY
+                            </span>
+                            ${hasQuiz ? `
+                                <button onclick="toggleQuiz(${post.id})" class="text-[11px] font-bold bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded-lg transition shadow">
+                                    ${quizState && quizState.open ? 'Hide Practice Quiz' : '🧠 Practice Quiz (+15 Karma)'}
+                                </button>
+                            ` : ''}
+                        </div>
+                        <div class="text-xs sm:text-sm text-slate-200 leading-relaxed space-y-1">
+                            ${formatMarkdown(post.aiSolution)}
+                        </div>
+
+                        <!-- Interactive Quiz Section -->
+                        ${hasQuiz && quizState && quizState.open ? `
+                            <div class="mt-3 pt-3 border-t border-indigo-500/20 space-y-3">
+                                <div class="text-xs font-bold text-cyan-300">Quick Concept Check (Earn +15 Karma per right answer):</div>
+                                ${post.quiz.map((qItem, qIdx) => {
+                                    const chosen = quizState.answers[qIdx];
+                                    return `
+                                    <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-2">
+                                        <p class="text-xs font-semibold text-white">${qIdx + 1}. ${escapeHTML(qItem.q)}</p>
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                            ${qItem.options.map((opt, oIdx) => {
+                                                let btnClass = 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-300';
+                                                if (chosen !== undefined) {
+                                                    if (oIdx === qItem.answer) btnClass = 'bg-emerald-500/20 border-emerald-500 text-emerald-300 font-bold';
+                                                    else if (oIdx === chosen) btnClass = 'bg-red-500/20 border-red-500 text-red-300';
+                                                }
+                                                return `<button onclick="answerQuiz(${post.id}, ${qIdx}, ${oIdx})" ${chosen !== undefined ? 'disabled' : ''} class="text-left text-xs px-3 py-2 rounded-lg border transition ${btnClass}">${escapeHTML(opt)}</button>`;
+                                            }).join('')}
+                                        </div>
+                                    </div>`;
+                                }).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Peer Study Replies -->
+                    <div class="pt-2 border-t border-slate-800/80 space-y-3">
+                        <div class="text-xs font-bold text-slate-400">
+                            Peer Notes & Replies (${post.peerReplies.length})
+                        </div>
+
+                        <div class="space-y-2">
+                            ${post.peerReplies.map(rep => `
+                                <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3 text-xs space-y-1">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-bold text-cyan-400">${escapeHTML(rep.user)}</span>
+                                        <span class="text-[11px] text-slate-500">📍 ${escapeHTML(rep.location || 'Online')} • ${escapeHTML(rep.timestamp || 'Recently')}</span>
+                                    </div>
+                                    <p class="text-slate-200 leading-relaxed">${escapeHTML(rep.text)}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <form onsubmit="submitReply(event, ${post.id})" class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="reply-input-${post.id}" required placeholder="Share notes, hints, or offer to study together (+25 Karma)..."
+                                class="flex-1 bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                            <button type="submit" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-4 py-2 rounded-xl text-xs transition whitespace-nowrap">
+                                Send Reply (+25)
+                            </button>
+                        </form>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        // ==========================================
+        // 5. POST INTERACTIONS, QUIZ & LEADERBOARD
+        // ==========================================
+        function toggleUpvote(postId) {
+            const post = posts.find(p => p.id === postId);
+            if (!post) return;
+            post.upvotedByMe = !post.upvotedByMe;
+            post.upvotes += post.upvotedByMe ? 1 : -1;
+            savePosts();
+            renderFeed();
+            if (post.upvotedByMe) addKarma(5, 'Upvoted helpful study post');
+        }
+
+        function toggleSolved(postId) {
+            const post = posts.find(p => p.id === postId);
+            if (!post) return;
+            post.resolved = !post.resolved;
+            savePosts();
+            renderFeed();
+            if (post.resolved) addKarma(15, 'Marked topic resolved');
+        }
+
+        function submitReply(e, postId) {
+            e.preventDefault();
+            const input = document.getElementById(`reply-input-${postId}`);
+            const text = input ? input.value.trim() : '';
+            if (!text) return;
+
+            const post = posts.find(p => p.id === postId);
+            if (!post) return;
+
+            post.peerReplies.push({
+                user: `${currentUser.name} (${currentUser.branch})`,
+                location: post.location || 'Online Study Room',
+                text,
+                timestamp: 'Just now'
+            });
+            savePosts();
+            renderFeed();
+            addKarma(25, 'Helped a peer student');
+        }
+
+        function toggleQuiz(postId) {
+            if (!activeQuizzes[postId]) {
+                activeQuizzes[postId] = { open: true, answers: {} };
+            } else {
+                activeQuizzes[postId].open = !activeQuizzes[postId].open;
+            }
+            renderFeed();
+        }
+
+        function answerQuiz(postId, qIdx, optionIdx) {
+            const post = posts.find(p => p.id === postId);
+            if (!post || !post.quiz || !post.quiz[qIdx]) return;
+
+            if (!activeQuizzes[postId]) {
+                activeQuizzes[postId] = { open: true, answers: {} };
+            }
+            if (activeQuizzes[postId].answers[qIdx] !== undefined) return;
+
+            activeQuizzes[postId].answers[qIdx] = optionIdx;
+            renderFeed();
+
+            if (optionIdx === post.quiz[qIdx].answer) {
+                addKarma(15, 'Correct quiz answer!');
+            } else {
+                showToast('Not quite — check the green highlighted answer!', 'info');
+            }
+        }
+
+        function renderLeaderboard() {
+            const lbEl = document.getElementById('leaderboard-list');
+            if (!lbEl) return;
+
+            const baseLeaders = [
+                { name: 'Sneha M.', branch: 'CS • Notes Lead', karma: 340 },
+                { name: 'Aarav K.', branch: 'IT • DSA Mentor', karma: 285 },
+                { name: 'Rohan P.', branch: 'AIDS • DBMS', karma: 210 }
+            ];
+
+            if (currentUser) {
+                const existing = baseLeaders.find(u => u.name === currentUser.name);
+                if (existing) existing.karma = currentUser.karma;
+                else baseLeaders.push({ name: currentUser.name, branch: currentUser.branch, karma: currentUser.karma });
+            }
+
+            baseLeaders.sort((a, b) => b.karma - a.karma);
+
+            lbEl.innerHTML = baseLeaders.slice(0, 4).map((u, idx) => {
+                const isMe = currentUser && u.name === currentUser.name;
+                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                return `
+                <div class="flex items-center justify-between p-2.5 rounded-xl border ${isMe ? 'bg-indigo-500/15 border-indigo-500/40' : 'bg-slate-950/60 border-slate-800/80'}">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-sm font-bold w-6 text-center">${medal}</span>
+                        <div>
+                            <div class="text-xs font-bold ${isMe ? 'text-cyan-300' : 'text-slate-200'}">${escapeHTML(u.name)} ${isMe ? '(You)' : ''}</div>
+                            <div class="text-[10px] text-slate-400">${escapeHTML(u.branch)}</div>
+                        </div>
+                    </div>
+                    <span class="text-xs font-extrabold text-amber-300">${u.karma} pts</span>
+                </div>`;
+            }).join('');
+        }
+
+        // ==========================================
+        // 6. HELPERS & GEMINI API
+        // ==========================================
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatMarkdown(text) {
+            const safe = escapeHTML(text);
+            return safe
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-bold">$1</strong>')
+                .replace(/`([^`]+)`/g, '<code class="bg-slate-950 text-cyan-300 px-1.5 py-0.5 rounded font-mono text-xs">$1</code>')
+                .replace(/\n/g, '<br>');
+        }
+
+        async function callGeminiAPI(prompt, systemInstruction, imageBase64 = null, imageMime = null) {
+            // Optional: Add your Gemini API key below if running locally outside the preview environment
+            const apiKey = "";
+            if (!apiKey) return null;
+            try {
+                const parts = [{ text: prompt }];
+                if (imageBase64 && imageMime) {
+                    parts.push({ inlineData: { mimeType: imageMime, data: imageBase64 } });
+                }
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        systemInstruction: { parts: [{ text: systemInstruction }] },
+                        contents: [{ parts }]
+                    })
+                });
+                const data = await res.json();
+                return data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+            } catch (err) {
+                return null;
+            }
+        }
+
+        // ==========================================
+        // 7. FILTERS, SEARCH & TOASTS
+        // ==========================================
+        function updateFilterPillsUI() {
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.className = btn.dataset.cat === currentCategory
+                    ? 'cat-btn active px-3.5 py-1.5 rounded-full text-xs font-bold bg-cyan-600 text-white shadow transition whitespace-nowrap'
+                    : 'cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition whitespace-nowrap';
+            });
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.className = btn.dataset.filter === currentFilter
+                    ? 'filter-btn active px-3 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white shadow transition whitespace-nowrap'
+                    : 'filter-btn px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition whitespace-nowrap';
+            });
+        }
+
+        function filterByCategory(cat) {
+            currentCategory = cat;
+            updateFilterPillsUI();
+            renderFeed();
+            showToast('Filtered by ' + cat, 'info');
+        }
+
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentCategory = btn.dataset.cat;
+                updateFilterPillsUI();
+                renderFeed();
+            });
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentFilter = btn.dataset.filter;
+                updateFilterPillsUI();
+                renderFeed();
+            });
+        });
+
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderFeed();
+        });
+
+        function clearFilters() {
+            currentCategory = 'All';
+            currentFilter = 'All';
+            searchQuery = '';
+            document.getElementById('search-input').value = '';
+            updateFilterPillsUI();
+            renderFeed();
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const borderCol = type === 'error' ? 'border-red-500/50 text-red-200' : type === 'info' ? 'border-cyan-500/50 text-cyan-200' : 'border-emerald-500/50 text-emerald-200';
+            toast.className = `glass-panel border ${borderCol} px-4 py-2.5 rounded-xl shadow-2xl text-xs font-bold flex items-center gap-2 transition-all`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadPosts();
+            checkSession();
+        });
+    </script>
+</body>
+</html>
